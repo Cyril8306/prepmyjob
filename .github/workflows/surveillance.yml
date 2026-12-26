@@ -1,13 +1,19 @@
-# Surveillance du site : toutes les 15 minutes, GitHub teste prepmyjob.com (pages + relais IA) et valeurparts.fr.
-# En panne : une « issue » est ouverte (GitHub prévient le propriétaire du dépôt par e-mail).
+# Surveillance du site : GitHub teste plusieurs fois par jour (l'horaire demandé n'est pas garanti par GitHub) prepmyjob.com (pages + relais IA) et valeurparts.fr.
+# Si GitHub n'arrive pas à joindre un site, check-host.net le teste depuis plusieurs pays : l'alerte ne part
+# que si la majorité échoue aussi (les 6 alertes de décembre 2026 étaient fausses).
+# En panne confirmée : une « issue » est ouverte (GitHub prévient le propriétaire du dépôt par e-mail).
 # Quand tout répond de nouveau : l'issue est fermée avec un commentaire (2e e-mail).
 # Limite GitHub : les tâches planifiées d'un dépôt public sont suspendues après 60 jours sans activité sur le dépôt.
 name: Surveillance du site
 
 on:
   schedule:
-    - cron: '*/15 * * * *'
+    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
+    inputs:
+      essai:
+        description: "Adresse à contre-vérifier pour tester le système (n'ouvre aucune alerte)"
+        required: false
 
 permissions:
   issues: write
@@ -19,12 +25,26 @@ concurrency:
 jobs:
   verifier:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 12
     steps:
       - name: Tester les sites
         id: test
+        env:
+          ESSAI: ${{ inputs.essai }}
         run: |
           ko=""
+          # Contre-vérification : renvoie 0 seulement si la panne est confirmée par la majorité des pays (3 réponses au moins).
+          confirme() {
+            id=$(curl -s --max-time 20 -G -H 'Accept: application/json' --data-urlencode "host=$1" -d max_nodes=8 https://check-host.net/check-http | jq -r '.request_id // empty' 2>/dev/null || true)
+            if [ -z "$id" ]; then echo "$1 : contre-vérification indisponible, pas d'alerte."; return 1; fi
+            sleep 25
+            res=$(curl -s --max-time 20 -H 'Accept: application/json' "https://check-host.net/check-result/$id" || true)
+            total=$(echo "$res" | jq '[.[] | select(type=="array" and (.[0]|type)=="array")] | length' 2>/dev/null || echo 0)
+            bons=$(echo "$res" | jq '[.[] | select(type=="array" and (.[0]|type)=="array") | select(.[0][0]==1 and (.[0][3]|tostring)=="200")] | length' 2>/dev/null || echo 0)
+            echo "$1 : injoignable depuis GitHub ; $bons pays sur $total le voient en ligne."
+            [ "${total:-0}" -ge 3 ] && [ $((bons * 2)) -lt "$total" ]
+          }
+          if [ -n "$ESSAI" ]; then if confirme "$ESSAI"; then echo "Essai : panne confirmée."; else echo "Essai : pas d'alerte."; fi; fi
           for u in https://prepmyjob.com/ https://prepmyjob.com/api/health https://valeurparts.fr/; do
             ok=0; c=000
             for i in 1 2 3; do
@@ -32,7 +52,7 @@ jobs:
               if [ "$c" = "200" ]; then ok=1; break; fi
               sleep 30
             done
-            if [ "$ok" != "1" ]; then ko="$ko $u (code $c)"; fi
+            if [ "$ok" != "1" ] && confirme "$u"; then ko="$ko $u (code $c, confirmé depuis plusieurs pays)"; fi
           done
           ia=$(curl -s --max-time 20 https://prepmyjob.com/api/health | grep -o '"ia":[a-z]*' || true)
           if [ -n "$ia" ] && [ "$ia" != '"ia":true' ]; then ko="$ko relais IA de prepmyjob (clé refusée ou expirée : $ia)"; fi

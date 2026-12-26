@@ -97,8 +97,8 @@ function savePasses() {
 const STATS_FILE = path.join(DATA_DIR, 'stats.json');
 const STATS_KEY = crypto.createHmac('sha256', SECRET).update('stats').digest('hex').slice(0, 24);
 const STATS_DAYS = 395; // 13 mois
-const EVENTS = ['visite', 'appli', 'analyse', 'questions', 'simulation', 'lettre', 'ecarts', 'verif', 'paiement_vu', 'paiement_ouvert', 'pass_paye', 'pass_offert'];
-const CLIENT_EVENTS = new Set(['visite', 'appli', 'paiement_vu']);
+const EVENTS = ['visite', 'appli', 'analyse', 'questions', 'simulation', 'lettre', 'ecarts', 'verif', 'paiement_vu', 'paiement_ouvert', 'pass_paye', 'pass_offert', 'exemple'];
+const CLIENT_EVENTS = new Set(['visite', 'appli', 'paiement_vu', 'exemple']);
 const stats = Object.assign(Object.create(null), readJson(STATS_FILE, {}));
 let statsDirty = false;
 const jourParis = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' }); // AAAA-MM-JJ
@@ -123,6 +123,7 @@ for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => { try { saveStats
 /** Provenance d'une entrée sur le site : paramètre utm_source, sinon le domaine d'origine. Les pages internes ne comptent pas. */
 function sourceDe(referrer, utm) {
   const u = String(utm || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 30);
+  if (u.startsWith('chatgpt')) return 'chatgpt'; // utm_source=chatgpt.com
   if (u) return u;
   let h = '';
   try { h = new URL(String(referrer || '')).hostname.replace(/^www\./, ''); } catch (e) { return 'direct'; }
@@ -723,7 +724,8 @@ async function handleEv(req, res, d) {
   if (CLIENT_EVENTS.has(d.e) && ua && !BOT_RE.test(ua) && n < 200) {
     perIpEv.set(k, n + 1);
     const p = typeof d.p === 'string' && /^\/[a-z0-9\-/]{0,80}$/.test(d.p) ? (d.p.replace(/\/+$/, '') || '/') : null;
-    compter(d.e, d.e === 'paiement_vu' ? null : p, d.e === 'paiement_vu' ? null : sourceDe(d.r, d.u));
+    const entree = d.e === 'visite' || d.e === 'appli';
+    compter(d.e, entree ? p : null, entree ? sourceDe(d.r, d.u) : null);
   }
   res.writeHead(204, { 'Cache-Control': 'no-store' });
   res.end();
@@ -733,20 +735,21 @@ function pageStats() {
   const jours = Object.keys(stats).sort().reverse();
   const total = (n, champ) => {
     const out = {};
-    for (const j of jours.slice(0, n)) for (const [k, v] of Object.entries(stats[j][champ] || {})) out[k] = (out[k] || 0) + v;
+    const debut = new Date(Date.now() - (n - 1) * DAY_MS).toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' }); // jours calendaires
+    for (const j of jours.filter((x) => x >= debut)) for (const [k, v] of Object.entries(stats[j][champ] || {})) out[k] = (out[k] || 0) + v;
     return out;
   };
   const e = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const LABELS = { visite: 'Pages vues (hors appli)', appli: 'Appli ouverte', analyse: 'Analyses gratuites', paiement_vu: 'Fenêtre de paiement vue',
     paiement_ouvert: 'Paiement Stripe ouvert', pass_paye: 'Pass payés', pass_offert: 'Pass offerts (code promo)', questions: 'Questions générées',
-    simulation: 'Réponses notées', lettre: 'Lettres générées', ecarts: 'Plans des écarts', verif: 'Plans vérifiés (option)' };
+    simulation: 'Réponses notées', lettre: 'Lettres générées', ecarts: 'Plans des écarts', verif: 'Plans vérifiés (option)', exemple: 'Exemple ouvert' };
   const TUNNEL = ['appli', 'analyse', 'paiement_vu', 'paiement_ouvert', 'pass_paye'];
   const bloc = (n, titre) => {
     const ev = total(n, 'ev'), src = total(n, 'src'), pages = total(n, 'pages');
     const max = Math.max(1, ...TUNNEL.map((k) => ev[k] || 0));
     const pct = (a, b) => (b ? Math.round((a / b) * 1000) / 10 + ' %' : '–');
     const tunnel = TUNNEL.map((k, i) => `<div class="r"><span>${LABELS[k]}</span><b>${ev[k] || 0}</b>${i ? `<small>${pct(ev[k] || 0, ev[TUNNEL[i - 1]] || 0)} de l'étape d'avant</small>` : ''}</div><div class="bar"><i style="width:${Math.round(((ev[k] || 0) / max) * 100)}%"></i></div>`).join('');
-    const autres = ['visite', 'pass_offert', 'questions', 'ecarts', 'verif', 'simulation', 'lettre'].map((k) => `<div class="r"><span>${LABELS[k]}</span><b>${ev[k] || 0}</b></div>`).join('');
+    const autres = ['visite', 'exemple', 'pass_offert', 'questions', 'ecarts', 'verif', 'simulation', 'lettre'].map((k) => `<div class="r"><span>${LABELS[k]}</span><b>${ev[k] || 0}</b></div>`).join('');
     const liste = (o, max) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, max).map(([k, v]) => `<div class="r"><span>${e(k)}</span><b>${v}</b></div>`).join('') || '<p class="m">Rien pour l’instant.</p>';
     const ca = (ev.pass_paye || 0) * PASS_PRICE_CENTS / 100;
     return `<section><h2>${titre}</h2><p class="ca">${ev.pass_paye || 0} pass payés · ${ca.toFixed(0)} € encaissés (hors remboursements)</p>

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#14151a">
 <title>PrepMyJob — Préparer son entretien d'embauche avec l'IA</title>
-<meta name="description" content="Déposez votre CV et l'offre : PrepMyJob prépare vos questions d'entretien probables, des réponses types, une simulation notée /10 et une lettre de motivation.">
+<meta name="description" content="Déposez votre CV et l'offre : PrepMyJob trouve la question d'entretien qui risque de vous piéger, puis vous prépare. Analyse gratuite, sans compte.">
 <meta name="google-site-verification" content="Xq79ejd0z7ifnWfXpX31A73-pBsmUsGuc-T63poYFnQ">
 <link rel="canonical" href="https://prepmyjob.com/">
 <meta property="og:type" content="website">
@@ -38,7 +38,7 @@
       "url": "https://prepmyjob.com/app",
       "inLanguage": ["fr", "en", "es", "de"],
       "description": "À partir d'un CV et d'une offre d'emploi, PrepMyJob génère des questions d'entretien personnalisées, des réponses types ancrées sur le parcours réel, une simulation notée sur 10 avec feedback, et une lettre de motivation.",
-      "featureList": ["Analyse d'adéquation CV / offre", "Questions d'entretien personnalisées", "Réponses types à la première personne", "Simulation d'entretien notée sur 10", "Feedback actionnable", "Lettre de motivation", "Détection automatique de la langue de l'offre"],
+      "featureList": ["Analyse d'adéquation CV / offre", "Question piège probable, tirée du CV et de l'offre", "Plan pour combler les écarts", "Questions d'entretien personnalisées", "Réponses types à la première personne", "Simulation d'entretien notée sur 10", "Feedback actionnable", "Lettre de motivation", "Détection automatique de la langue de l'offre"],
       "offers": [{ "@type": "Offer", "name": "Analyse d'adéquation CV / offre", "price": "0", "priceCurrency": "EUR" }, { "@type": "Offer", "name": "Pass PrepMyJob 30 jours", "price": "14.00", "priceCurrency": "EUR" }],
       "publisher": { "@id": "https://prepmyjob.com/#org" }
     }
@@ -134,9 +134,6 @@ footer a{text-underline-offset:3px}
   .bar nav{display:none}.bar .theme{margin-left:auto}
   section.block{padding:52px 0}
 }
-.quote{max-width:760px;margin:0 auto;border-left:3px solid var(--accent);padding:6px 0 6px 26px}
-.quote blockquote{font:500 clamp(20px,2.6vw,26px)/1.4 var(--serif);letter-spacing:-.01em}
-.quote figcaption{margin-top:14px;font-size:14px;color:var(--muted)}
 .short{display:none}@media (max-width:560px){.long{display:none}.short{display:inline}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
@@ -156,26 +153,26 @@ footer a{text-underline-offset:3px}
   <div class="wrap">
     <div>
       <span class="kicker">Coaching d'entretien par IA</span>
-      <h1>Votre entretien approche. <span style="white-space:nowrap">Arrivez-y</span> préparé, sur mesure.</h1>
-      <p class="lead">Déposez votre CV et l'offre d'emploi. PrepMyJob prépare les questions qu'on risque de vous poser, des réponses appuyées sur votre parcours réel, une simulation notée et votre lettre de motivation.</p>
+      <h1>Quelle question va vous piéger en entretien ?</h1>
+      <p class="lead">Déposez votre CV et l'offre d'emploi. L'IA repère la question la plus risquée pour vous, et vous aide à y répondre sans mentir.</p>
       <div class="cta-row">
-        <a class="btn" href="/app">Préparer mon entretien →</a>
-        <a class="btn ghost" href="#exemple">Voir un exemple</a>
+        <a class="btn" href="/app">Trouver ma question piège →</a>
+        <a class="btn ghost" href="/app?exemple=1">Essayer avec un exemple</a>
       </div>
-      <p class="note">Analyse gratuite · sans compte · dans la langue de l'offre</p>
+      <p class="note">Gratuit · sans compte · environ 20 secondes</p>
     </div>
 
-    <aside class="mock" aria-label="Exemple illustratif de résultat">
-      <div class="tag"><b>Exemple de résultat</b><span>Profil fictif</span></div>
+    <aside class="mock" id="exemple" aria-label="Exemple illustratif de résultat">
+      <div class="tag"><b>Exemple</b><span>Profil fictif</span></div>
       <div class="score">
-        <div class="ring" style="--p:64"><span>64</span></div>
-        <p><strong style="color:var(--text)">Adéquation CV / offre</strong><br>Solide sur l'administratif et les outils. À préparer : l'expérience RH directe.</p>
+        <div class="ring" style="--p:58"><span>58</span></div>
+        <p><strong style="color:var(--text)">Adéquation CV / offre</strong><br>Assistante administrative, vise un poste d'assistante RH.</p>
       </div>
       <div class="qa">
-        <h4>Question probable</h4>
-        <q>Vous n'avez pas d'expérience RH : pourquoi devrait-on vous choisir ?</q>
-        <p class="ans">« Pendant six ans, j'ai tenu le suivi administratif de dossiers clients : délais, pièces manquantes, confidentialité. C'est exactement la rigueur qu'on attend d'un poste RH, et je me suis formée aux bases du droit du travail pour combler le reste. »</p>
-        <p class="fb"><strong style="color:var(--text)">Simulation : 6/10.</strong> Réponse claire, mais ajoutez un chiffre (nombre de dossiers suivis) et une action concrète.</p>
+        <h4>Sa question piège</h4>
+        <q>« Vous transmettiez les éléments de paie à un cabinet comptable. Ici, c'est vous qui les contrôlez pour 120 salariés. Comment ferez-vous ? »</q>
+        <p class="fb"><strong style="color:var(--text)">Pourquoi elle ?</strong> L'offre demande de contrôler la paie en autonomie. Son CV montre seulement une transmission à un cabinet.</p>
+        <p class="ans" style="margin-top:14px"><strong style="color:var(--text)">Avec le pass :</strong> une réponse honnête, « Je n'ai pas encore contrôlé la paie seule. En revanche, je préparais chaque mois les éléments de 45 salariés… »</p>
       </div>
     </aside>
   </div>
@@ -187,25 +184,19 @@ footer a{text-underline-offset:3px}
     <p class="sub">Trois étapes, sans compte et sans rien à installer.</p>
     <div class="steps">
       <div class="step"><span class="n">ÉTAPE 1</span><h3>Déposez vos documents</h3><p>Votre CV et l'offre d'emploi, en PDF, en photo, en capture d'écran ou en texte collé. Pour l'offre, son lien suffit souvent. Une lettre de motivation existante est facultative.</p></div>
-      <div class="step"><span class="n">ÉTAPE 2</span><h3>Lisez votre analyse</h3><p>Votre adéquation avec le poste, vos atouts, les points à préparer absolument, puis les questions les plus probables avec des réponses types fondées sur votre parcours.</p></div>
-      <div class="step"><span class="n">ÉTAPE 3</span><h3>Entraînez-vous</h3><p>Répondez en simulation, recevez une note sur 10 avec un retour concret, générez la lettre de motivation et imprimez votre fiche pour le jour J.</p></div>
+      <div class="step"><span class="n">ÉTAPE 2</span><h3>Découvrez votre question piège</h3><p>Gratuitement : votre score d'adéquation, la question qui risque de vous piéger et pourquoi, vos atouts et les points à préparer.</p></div>
+      <div class="step"><span class="n">ÉTAPE 3</span><h3>Préparez vos réponses</h3><p>Avec le pass à 14 € : la réponse à votre question piège, un plan pour combler vos écarts, 14 questions, une simulation notée et votre lettre.</p></div>
     </div>
-  </div>
-</section>
-
-<section class="block">
-  <div class="wrap">
-    <figure class="quote">
-      <blockquote>« Je n'ai pas décroché le poste car candidature externe, mais cela m'a énormément mise à l'aise et aidée ! À refaire ! »</blockquote>
-      <figcaption>Laëtitia, après un entretien d'embauche préparé avec PrepMyJob</figcaption>
-    </figure>
   </div>
 </section>
 
 <section class="block" id="inclus">
   <div class="wrap">
     <h2>Ce que contient votre préparation</h2>
+    <p class="sub">L'analyse et la question piège sont gratuites. Le reste est compris dans le pass : 14 € une seule fois, 30 jours, jusqu'à 15 offres d'emploi.</p>
     <div class="feats">
+      <div class="feat"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.4M12 17h.01"/></svg><div><b>Votre question piège</b><span>Celle que l'écart entre votre CV et l'offre rend probable. La question est gratuite, sa réponse est dans le pass.</span></div></div>
+      <div class="feat"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg><div><b>Plan pour combler vos écarts</b><span>Pour chaque écart : comment le présenter honnêtement, quoi préparer, la phrase à dire. Avec une option pour repérer ce qui ne figure pas dans votre CV.</span></div></div>
       <div class="feat"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div><b>Analyse d'adéquation</b><span>Un score sur 100, vos atouts et les écarts que le recruteur risque de relever.</span></div></div>
       <div class="feat"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><div><b>Questions probables</b><span>Tirées de votre CV et de l'offre précise, pas d'une liste générique.</span></div></div>
       <div class="feat"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg><div><b>Réponses types à la première personne</b><span>Construites sur votre expérience réelle, à reformuler avec vos mots.</span></div></div>
@@ -261,7 +252,7 @@ footer a{text-underline-offset:3px}
       <details><summary>Faut-il un compte ?</summary><p>Non. Vous déposez vos documents et vous obtenez votre préparation directement.</p></details>
       <details><summary>Dans quelle langue est la préparation ?</summary><p>Dans la langue de l'offre d'emploi : une annonce en anglais donne une préparation en anglais, utile pour s'entraîner à répondre dans la langue du recruteur.</p></details>
       <details><summary>La note sur 10 prédit-elle mes chances d'être recruté ?</summary><p>Non. C'est un repère pédagogique pour vous entraîner et repérer ce qui manque de précision dans vos réponses. Aucun outil ne peut garantir une embauche.</p></details>
-      <details><summary>Combien ça coûte ?</summary><p>L'analyse d'adéquation entre votre CV et l'offre est gratuite. La préparation complète (14 questions avec réponses types, simulation notée, lettre de motivation) demande un pass de 30 jours à 14 €, en paiement unique, sans abonnement. Détails sur la page <a href="/prix">Prix</a>.</p></details>
+      <details><summary>Combien ça coûte ?</summary><p>L'analyse d'adéquation entre votre CV et l'offre est gratuite. Elle comprend votre question piège. La préparation complète (réponse à la question piège, plan pour combler vos écarts, 14 questions avec réponses types, simulation notée, lettre de motivation) demande un pass de 30 jours à 14 €, pour 15 offres d'emploi au maximum, en paiement unique, sans abonnement. Détails sur la page <a href="/prix">Prix</a>.</p></details>
       <p style="margin-top:20px"><a href="/faq">Voir toute la FAQ →</a></p>
     </div>
   </div>
@@ -269,8 +260,8 @@ footer a{text-underline-offset:3px}
 
 <section class="final">
   <div class="wrap">
-    <h2>Préparez votre prochain entretien dès maintenant</h2>
-    <div class="cta-row"><a class="btn" href="/app">Préparer mon entretien →</a></div>
+    <h2>Trouvez votre question piège avant le recruteur</h2>
+    <div class="cta-row"><a class="btn" href="/app">Trouver ma question piège →</a></div>
     <p class="note">Analyse gratuite · pass 30 jours à 14 € · sans compte</p>
   </div>
 </section>
