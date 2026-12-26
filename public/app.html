@@ -395,6 +395,7 @@ textarea:focus,input:focus{outline:none;border-color:var(--accent);box-shadow:0 
           <div class="stat r"><div class="v" id="st-diff">0</div><div class="l" data-i18n="stat.diff">Difficile</div></div>
           <div class="stat b"><div class="v" id="st-rest">0</div><div class="l" data-i18n="stat.rest">Non vues</div></div>
         </div>
+        <p class="verif-warn" data-i18n="prepa.warn">Relisez : ne dites rien qui ne soit pas vrai. Les passages entre crochets sont à compléter avec vos propres exemples.</p>
         <div class="chips" id="catChips"></div>
         <div class="dots" id="dots"></div>
         <div class="fc" id="flashcard"></div>
@@ -438,6 +439,7 @@ textarea:focus,input:focus{outline:none;border-color:var(--accent);box-shadow:0 
           <button class="btn ghost sm" onclick="copyLetter()" data-i18n="lettre.copy">Copier</button>
           <button class="btn ghost sm" onclick="downloadLetter()" data-i18n="lettre.download">Télécharger</button>
         </div>
+        <p class="verif-warn" data-i18n="lettre.warn">Relisez avant d'envoyer : l'IA peut se tromper. Gardez uniquement ce qui est vrai.</p>
         <textarea id="letterText" rows="16"></textarea>
       </div>
     </div>
@@ -552,6 +554,8 @@ const I18N={
     'prepa.goSetup':"Aller au Profil",
     'prepa.title':"Entraînement",
     'prepa.sub':"Vos questions, générées sur votre CV. Révélez la réponse type, puis auto-évaluez-vous.",
+    'prepa.warn':"Relisez : ne dites rien qui ne soit pas vrai. Les passages entre crochets sont à compléter avec vos propres exemples.",
+    'lettre.warn':"Relisez avant d'envoyer : l'IA peut se tromper. Gardez uniquement ce qui est vrai.",
     'stat.bon':"Maîtrisé",'stat.moyen':"À revoir",'stat.diff':"Difficile",'stat.rest':"Non vues",
     'nav.prev':"← Précédent",'nav.next':"Suivant →",
     'sim.title':"Simulation d'entretien",
@@ -942,12 +946,12 @@ const EXEMPLE={score:58,poste:'Assistante RH',
   resume:"Camille a une base administrative solide et une première expérience des sujets RH. Le contrôle de la paie et le recrutement restent à préparer.",
   q:"Vous transmettiez les éléments de paie à un cabinet comptable. Ici, c'est vous qui les contrôlez pour 120 salariés. Comment ferez-vous ?",
   pourquoi:"L'offre demande de contrôler la paie en autonomie. Le CV montre seulement une transmission à un cabinet extérieur.",
-  rep:"« Je n'ai pas encore contrôlé la paie seule. En revanche, je préparais chaque mois les éléments de 45 salariés pour le cabinet comptable : absences et congés, à partir de Lucca. Je connais donc le rythme et les échéances. Ce qui sera nouveau, c'est le volume et le contrôle final. J'aimerais prendre vos procédures en main dès les premières semaines, avec un premier mois en double vérification. »",
+  rep:"« Je n'ai pas encore contrôlé la paie seule. En revanche, je transmettais chaque mois les éléments de 45 salariés au cabinet comptable, et je gérais leurs absences et congés sur Lucca. Je connais donc ce rendez-vous mensuel. Ce qui sera nouveau, c'est le volume et le contrôle final. J'aimerais prendre vos procédures en main dès les premières semaines, avec un premier mois en double vérification. »",
   ecart:"Aucune expérience de recrutement dans le CV",
   presenter:"Dites-le simplement, puis appuyez-vous sur ce qui s'en approche : l'organisation de 12 sessions de formation par an, avec des plannings et des interlocuteurs à coordonner.",
   preparer:["Un exemple précis de session organisée : le nombre de participants, un imprévu, votre solution","Les étapes d'un recrutement, de l'annonce à l'accueil du salarié","Une question à poser : quelle part du recrutement vous sera confiée ?"],
   phrase:"Je n'ai pas encore mené de recrutement, mais j'organise 12 sessions de formation par an : coordonner des plannings et des personnes, je le fais déjà.",
-  forces:["Une vraie pratique du cycle mensuel de la paie, côté préparation","L'habitude d'un outil RH : Lucca, pour les absences","Un poste polyvalent tenu 5 ans dans une PME"]};
+  forces:["Une participation mensuelle à la paie : la transmission des éléments","L'habitude d'un outil RH : Lucca, pour les absences","Un poste polyvalent tenu 5 ans dans une PME"]};
 let EX_ON=false;
 function showExemple(vite){
   const x=EXEMPLE,out=$('#analyseOut');stopThinking();EX_ON=true;out.hidden=false;
@@ -1031,6 +1035,7 @@ async function genQuestions(){
   const out=$('#analyseOut');
   $('#genLoad')&&$('#genLoad').remove();
   out.insertAdjacentHTML('beforeend','<div class="card" id="genLoad">'+thinking(SEQ.questions)+'</div>');
+  {const g=$('#genLoad');window.scrollTo({top:Math.max(0,g.getBoundingClientRect().top+scrollY-120),behavior:'smooth'})}
   try{
     const res=await Promise.allSettled([0,1].map(lot=>callAI('questions',{cv:S.cv,offre:S.offre,lot}).then(parseList)));
     const qs=[].concat(...res.filter(x=>x.status==='fulfilled').map(x=>x.value));
