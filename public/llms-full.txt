@@ -156,6 +156,12 @@ Par e-mail à contact@prepmyjob.com. Pour un problème d'utilisation, consultez 
 - Entretien en reconversion : https://prepmyjob.com/entretien-embauche/reconversion
 - Entretien d'alternance : https://prepmyjob.com/entretien-embauche/alternance
 - Entretien d'aide-soignant(e) : https://prepmyjob.com/entretien-embauche/aide-soignant
+- Entretien ATSEM : https://prepmyjob.com/entretien-embauche/atsem
+- Entretien AESH : https://prepmyjob.com/entretien-embauche/aesh
+- Entretien d'éducateur spécialisé : https://prepmyjob.com/entretien-embauche/educateur-specialise
+- Entretien d'auxiliaire de vie : https://prepmyjob.com/entretien-embauche/auxiliaire-de-vie
+- Entretien d'auxiliaire de puériculture : https://prepmyjob.com/entretien-embauche/auxiliaire-de-puericulture
+- Entretien d'animateur périscolaire : https://prepmyjob.com/entretien-embauche/animateur-periscolaire
 - Entretien commercial : https://prepmyjob.com/entretien-embauche/commercial
 - Préparer un entretien avec ChatGPT : https://prepmyjob.com/preparer-entretien-chatgpt
 - Comparatif des outils IA pour l'entretien : https://prepmyjob.com/meilleurs-outils-ia-entretien-embauche

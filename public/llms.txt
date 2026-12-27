@@ -41,6 +41,12 @@
 - [Entretien en reconversion](https://prepmyjob.com/entretien-embauche/reconversion): Justifier un changement de voie et valoriser ses compétences.
 - [Entretien d'alternance](https://prepmyjob.com/entretien-embauche/alternance): Convaincre avec peu d'expérience.
 - [Entretien d'aide-soignant(e)](https://prepmyjob.com/entretien-embauche/aide-soignant): Motivation, situations difficiles, bientraitance.
+- [Entretien ATSEM](https://prepmyjob.com/entretien-embauche/atsem): Double autorité mairie-école, durée de l'oral, 10 questions et réponses.
+- [Entretien AESH](https://prepmyjob.com/entretien-embauche/aesh): Autonomie de l'élève, travail avec l'enseignant, conditions de recrutement.
+- [Entretien d'éducateur spécialisé](https://prepmyjob.com/entretien-embauche/educateur-specialise): Bonne distance, secret, projet éducatif, situations difficiles.
+- [Entretien d'auxiliaire de vie](https://prepmyjob.com/entretien-embauche/auxiliaire-de-vie): Limites du métier, médicaments, fiabilité, situations à domicile.
+- [Entretien d'auxiliaire de puériculture](https://prepmyjob.com/entretien-embauche/auxiliaire-de-puericulture): Crèche ou maternité : sécurité, parents, travail en équipe.
+- [Entretien d'animateur périscolaire](https://prepmyjob.com/entretien-embauche/animateur-periscolaire): Avec ou sans BAFA : sécurité, activités, taux d'encadrement.
 - [Entretien commercial](https://prepmyjob.com/entretien-embauche/commercial): Gestion du refus, « vendez-moi ce stylo », résultats chiffrés.
 - [Préparer un entretien avec ChatGPT](https://prepmyjob.com/preparer-entretien-chatgpt): 7 consignes prêtes à copier, et les limites à connaître.
 - [Comparatif des outils IA pour l'entretien](https://prepmyjob.com/meilleurs-outils-ia-entretien-embauche): ChatGPT, Persuasiv AI, Mon Entretien Virtuel, PrepMyJob : ce que chacun fait le mieux.
