@@ -214,8 +214,8 @@ const Q_LOTS = [
 ];
 /* Règle commune à tout ce que le candidat dira ou enverra. Tests du 26/12/2026 : sans la liste précise, l'IA ajoutait
    « disponible immédiatement », « heures supplémentaires », « vérification croisée »… */
-const REGLE_FAITS = "RÈGLE ABSOLUE SUR LES FAITS : toute phrase sur le passé ou la situation du candidat doit pouvoir être surlignée dans le CV. Interdits s'ils ne sont pas écrits dans le CV : la façon dont une tâche était faite (contrôle, vérification, relance, méthode, fichier), le détail de ce qu'elle contenait, la façon dont un outil a été appris ou le niveau atteint, un résultat (« sans erreur », « dans les délais »), une anecdote, un problème rencontré, une qualité prouvée par un fait absent, ce que le candidat a aimé, le type de clients servis, la connaissance d'une région ou d'un métier, une initiative, un travail fait « seul », sa disponibilité, un lieu ou une durée. Reprends les tâches avec leur objet exact : « contrats fournisseurs » ne devient jamais « contrats », « transmettre » ne devient jamais « contrôler » ou « préparer ». L'offre décrit ce que veut l'employeur : ne présente jamais une de ses missions comme déjà exercée, et n'affirme rien sur l'entreprise qui ne soit pas dans l'offre. N'écris jamais que les missions de l'offre « correspondent » à ce que le candidat a fait, ni qu'il les « maîtrise » ou les « connaît déjà » : nomme la tâche exacte du CV, puis dis au futur ou au conditionnel à quoi elle servirait dans le poste. N'écris jamais que le candidat a fait des recherches sur l'entreprise, la suit, la connaît ou l'admire. ";
-const REGLE_CROCHETS = "Quand un détail manque, laisse le candidat le donner : écris entre crochets ce qu'il doit compléter, par exemple [citez un contrôle que vous faisiez réellement]. Pour une question qui demande un souvenir (erreur, conflit, urgence), le récit entier est entre crochets ; seule sa structure est guidée. Pour « pourquoi notre entreprise ? », appuie-toi sur ce que dit l'offre, puis laisse entre crochets ce que le candidat aura trouvé lui-même, par exemple [citez un fait vérifié sur le site de l'entreprise]. Ce que le candidat FERAIT dans le futur poste peut être proposé librement, au conditionnel ou au futur. Avant de répondre, relis chaque phrase au passé ou au présent et supprime ce qui n'est pas dans le CV.";
+const REGLE_FAITS = "RÈGLE ABSOLUE SUR LES FAITS : toute phrase sur le passé ou la situation du candidat doit pouvoir être surlignée dans le CV. Interdits s'ils ne sont pas écrits dans le CV : la façon dont une tâche était faite (contrôle, vérification, relance, méthode, fichier), le détail de ce qu'elle contenait, la façon dont un outil a été appris ou le niveau atteint, un résultat (« sans erreur », « dans les délais »), une anecdote, un problème rencontré, une qualité prouvée par un fait absent, ce que le candidat a aimé, le type de clients servis, la connaissance d'une région ou d'un métier, une initiative, un travail fait « seul », sa disponibilité, un lieu ou une durée. Reprends les tâches avec leur objet exact : « contrats fournisseurs » ne devient jamais « contrats », « transmettre » ne devient jamais « contrôler » ou « préparer ». L'offre décrit ce que veut l'employeur : ne présente jamais une de ses missions comme déjà exercée, et n'affirme rien sur l'entreprise qui ne soit pas dans l'offre. N'écris jamais que les missions de l'offre « correspondent » à ce que le candidat a fait, ni qu'il les « maîtrise » ou les « connaît déjà » : nomme la tâche exacte du CV, puis dis au futur ou au conditionnel à quoi elle servirait dans le poste. N'écris jamais que le candidat a fait des recherches sur l'entreprise, la suit, la connaît ou l'admire. Un stage ou un diplôme cité sans détail reste sans détail : donne son intitulé, sa durée et son lieu, jamais les tâches, gestes ou connaissances qu'il aurait apportés ; ne les déduis pas de l'offre. N'écris pas que le candidat travaillait en équipe, « en collaboration » ou « en coordination » si le CV ne le dit pas. ";
+const REGLE_CROCHETS = "Quand un détail manque, laisse le candidat le donner : écris entre crochets ce qu'il doit compléter, par exemple [citez un contrôle que vous faisiez réellement]. Pour une question qui demande un souvenir (erreur, conflit, urgence), le récit entier est entre crochets ; seule sa structure est guidée. Si la question porte sur un stage ou une formation que le CV ne détaille pas, n'écris ni « j'ai pu observer » ni « j'ai participé » : cite l'intitulé, puis laisse tout le contenu entre crochets. Pour « pourquoi notre entreprise ? », appuie-toi sur ce que dit l'offre, puis laisse entre crochets ce que le candidat aura trouvé lui-même, par exemple [citez un fait vérifié sur le site de l'entreprise]. Ce que le candidat FERAIT dans le futur poste peut être proposé librement, au conditionnel ou au futur. Avant de répondre, relis chaque phrase au passé ou au présent et supprime ce qui n'est pas dans le CV.";
 const STEPS = {
   analyse: {
     paid: false, max: 1800,
@@ -296,6 +296,29 @@ const STEPS = {
     },
   },
 };
+
+/* ---------- Relecture automatique de la lettre ---------- */
+// Une seconde demande compare chaque phrase de la lettre au CV et retire ce qui n'y figure pas.
+// En cas d'échec ou de réponse douteuse, la première lettre est renvoyée telle quelle.
+const LETTRE_MARQUE = '===LETTRE===';
+function relectureLettre(d, lettre) {
+  const lm = typeof d.lm === 'string' ? d.lm.trim() : '';
+  return {
+    system: "Tu es un relecteur factuel impitoyable. Tu compares une lettre de motivation au CV du candidat, avant son envoi à un employeur. Seuls le CV" + (lm ? " et l'ancienne lettre écrite par le candidat" : '') + " prouvent un fait sur son passé ou sa situation ; l'offre n'en prouve aucun. " + REGLE_FAITS + "Corrige aussi les déductions : habitude, aisance, rigueur, familiarité, connaissance ou méthode « éprouvée » tirées d'une tâche ; poste présenté comme actuel alors que le CV lui donne une fin. Travaille en deux temps. D'abord, liste en quelques mots chaque affirmation sur le candidat, suivie de OUI et des mots exacts du CV, ou de NON. Ensuite, écris une ligne contenant uniquement " + LETTRE_MARQUE + " puis la lettre corrigée en entier : supprime ou réécris chaque affirmation NON au plus près du CV, garde le reste mot pour mot, avec des transitions naturelles. Une motivation, ou ce que le candidat ferait dans le poste, peut rester au futur ou au conditionnel. N'ajoute aucun fait et aucun crochet. Garde la langue, la mise en page, la formule de politesse et le repère {{DATE}} s'il est présent. Texte brut, sans Markdown, rien après la lettre.",
+    content: "CV:\n" + d.cv + (lm ? "\n\nANCIENNE LETTRE DU CANDIDAT:\n" + lm : '') + "\n\nOFFRE (pour contexte):\n" + d.offre.slice(0, 6000) + "\n\nLETTRE À VÉRIFIER:\n" + lettre,
+  };
+}
+// Renvoie la lettre corrigée, ou null si la réponse n'est pas exploitable.
+function lettreRelue(data, avant) {
+  if (!data || data.stop_reason !== 'end_turn' || !Array.isArray(data.content)) return null;
+  const brut = data.content.filter((c) => c.type === 'text').map((c) => c.text).join('');
+  const i = brut.lastIndexOf(LETTRE_MARQUE);
+  if (i < 0) return null;
+  const t = brut.slice(i + LETTRE_MARQUE.length).trim();
+  if (t.length < avant.length * 0.4 || t.length > avant.length * 1.5) return null;
+  if (avant.includes('{{DATE}}') && !t.includes('{{DATE}}')) return null;
+  return t;
+}
 
 /* ---------- Stripe (API REST, sans dépendance) ---------- */
 async function stripe(method, pathname, params, idempotencyKey) {
@@ -580,20 +603,36 @@ async function handleAI(req, res, d) {
   }
   const refund = () => { if (p) { p.calls -= 1; if (newOffre) p.offres = p.offres.filter((k) => k !== newOffre); savePasses(); } };
 
-  const body = { model: MODEL, max_tokens: step.max, messages: [{ role: 'user', content: built.content }] };
-  if (built.system) body.system = built.system;
+  const debut = Date.now();
+  const demander = (b, max, delai) => fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'x-api-key': KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+    body: JSON.stringify({ model: MODEL, max_tokens: max, messages: [{ role: 'user', content: b.content }], ...(b.system ? { system: b.system } : {}) }),
+    signal: AbortSignal.timeout(delai),
+  });
   try {
-    const r = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: { 'x-api-key': KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify(body),
-      signal: AbortSignal.timeout(110000),
-    });
+    const r = await demander(built, step.max, 110000);
     const data = await r.json();
     console.log(`${new Date().toISOString()} ia etape=${d.step} status=${r.status} ip=${ipKey} ${p ? 'pass' : 'gratuit global=' + globalCount}`);
     if (r.status === 401) IA_OK = false;
     if (!r.ok) { refund(); return send(res, r.status === 401 || r.status === 403 ? 502 : r.status, { error: { type: 'upstream_error', message: (data && data.error && data.error.message) || 'Erreur du moteur IA.' } }); }
     if (d.step === 'questions' ? d.lot === 0 : d.step !== 'ocr') compter({ analyse: 'analyse', questions: 'questions', eval: 'simulation', lettre: 'lettre', ecarts: 'ecarts', verif: 'verif' }[d.step]);
+    if (d.step === 'lettre') {
+      // Le total reste sous les 120 s de nginx ; s'il reste trop peu de temps, pas de relecture.
+      const reste = 110000 - (Date.now() - debut);
+      const avant = Array.isArray(data.content) ? data.content.filter((c) => c.type === 'text').map((c) => c.text).join('').trim() : '';
+      let relue = null;
+      if (avant && reste > 15000) {
+        try {
+          const r2 = await demander(relectureLettre(d, avant), 4000, Math.min(reste, 60000));
+          const d2 = await r2.json();
+          if (r2.ok) relue = lettreRelue(d2, avant);
+          console.log(`${new Date().toISOString()} relecture status=${r2.status} ${relue ? 'ok' : 'ignorée'}`);
+        } catch (e) { console.log(`${new Date().toISOString()} relecture erreur=${e && e.name}`); }
+      }
+      if (relue) data.content = [{ type: 'text', text: relue }];
+      data.relue = Boolean(relue);
+    }
     return send(res, 200, data);
   } catch (e) {
     refund();
