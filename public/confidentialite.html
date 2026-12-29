@@ -25,6 +25,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/seo.css">
 <script>(function(){try{var t=localStorage.getItem('cei_theme');if(!t)t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark';document.documentElement.setAttribute('data-theme',t)}catch(e){document.documentElement.setAttribute('data-theme','dark')}})();</script>
+<script defer src="/comptage.js" data-id="7c0f3920-d605-46ca-9b6a-274b443feba0" data-domaine="prepmyjob.com"></script>
 </head>
 <body>
 <header>
@@ -83,8 +84,12 @@
 
   <h2>Cookies</h2>
   <p>PrepMyJob n'utilise pas de cookies publicitaires ni de traceurs tiers à des fins marketing. Seules des données techniques sont enregistrées localement dans votre navigateur : la préférence de thème, vos saisies et, si vous l'avez acheté, l'identifiant de votre pass.</p>
-  <h2>Mesure d'audience</h2>
-  <p>Pour savoir quelles pages sont consultées et combien de personnes vont jusqu'au paiement, le serveur de PrepMyJob tient des compteurs anonymes par jour : nombre de pages vues, d'ouvertures de l'application, d'analyses et de paiements, et site d'origine de la visite (par exemple « google » ou « tiktok »). Aucun cookie n'est déposé, aucune adresse IP ni aucun identifiant n'est enregistré, et aucun service tiers n'est utilisé. Ces compteurs agrégés sont conservés 13 mois au plus.</p>
+  <h2 id="comptage">Mesure d'audience</h2>
+  <p>Pour savoir combien de personnes lisent chaque page, nous utilisons Umami, un outil de comptage installé sur notre propre serveur. Il ne dépose aucun cookie.</p>
+  <p>Pour chaque page vue, il enregistre la page, le nom du site d’où vous venez, votre navigateur, votre système, votre type d’appareil, votre langue et une localisation approximative (pays, région, ville). Votre adresse IP est raccourcie avant d’arriver dans l’outil et n’est pas conservée. Pour ne pas compter deux fois la même personne, l’outil calcule un code à partir de l’adresse raccourcie et du navigateur. Ce code change chaque jour et diffère d’un site à l’autre : il ne permet pas de vous suivre.</p>
+  <p>Ces chiffres servent uniquement à des statistiques globales, ne sont transmis à personne et sont effacés au bout de 25 mois. Base légale : notre intérêt légitime à savoir quelles pages sont utiles. Vous pouvez vous y opposer à tout moment avec le bouton ci-dessous. Rien n’est compté si votre navigateur demande à ne pas être suivi.</p>
+  <choix-comptage></choix-comptage>
+  <p>Par ailleurs, pour savoir quelles pages sont consultées et combien de personnes vont jusqu'au paiement, le serveur de PrepMyJob tient des compteurs anonymes par jour : nombre de pages vues, d'ouvertures de l'application, d'analyses et de paiements, et site d'origine de la visite (par exemple « google » ou « tiktok »). Pour ces compteurs, aucun cookie n'est déposé, aucune adresse IP ni aucun identifiant n'est enregistré, et aucun service tiers n'est utilisé. Ils sont conservés 13 mois au plus.</p>
 
   <h2>Vos droits</h2>
   <p>Conformément au RGPD, vous disposez d'un droit d'accès, de rectification, d'effacement, de limitation et d'opposition sur vos données. Votre CV et l'offre n'étant pas conservés côté serveur, l'exercice le plus immédiat consiste à effacer les données du site dans votre navigateur. Pour les données liées au pass ou à une rétractation, et pour toute autre demande, contactez <a href="mailto:contact@prepmyjob.com">contact@prepmyjob.com</a>.</p>
