@@ -46,16 +46,21 @@ jobs:
           }
           if [ -n "$ESSAI" ]; then if confirme "$ESSAI"; then echo "Essai : panne confirmée."; else echo "Essai : pas d'alerte."; fi; fi
           for u in https://prepmyjob.com/ https://prepmyjob.com/api/health https://valeurparts.fr/; do
+            case "$u" in
+              *valeurparts*) nom="site VP" ;;
+              */api/health) nom="relais PMJ" ;;
+              *) nom="site PMJ" ;;
+            esac
             ok=0; c=000
             for i in 1 2 3; do
               c=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$u" || true)
               if [ "$c" = "200" ]; then ok=1; break; fi
               sleep 30
             done
-            if [ "$ok" != "1" ] && confirme "$u"; then ko="$ko $u (code $c, confirmé depuis plusieurs pays)"; fi
+            if [ "$ok" != "1" ] && confirme "$u"; then ko="$ko ; $nom (code $c, confirmé depuis plusieurs pays)"; fi
           done
           ia=$(curl -s --max-time 20 https://prepmyjob.com/api/health | grep -o '"ia":[a-z]*' || true)
-          if [ -n "$ia" ] && [ "$ia" != '"ia":true' ]; then ko="$ko relais IA de prepmyjob (clé refusée ou expirée : $ia)"; fi
+          if [ -n "$ia" ] && [ "$ia" != '"ia":true' ]; then ko="$ko ; relais IA PMJ (clé refusée ou expirée : $ia)"; fi
           echo "ko=$ko" >> "$GITHUB_OUTPUT"
           if [ -n "$ko" ]; then echo "En panne :$ko"; else echo "Tout répond."; fi
 
@@ -64,20 +69,21 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           KO: ${{ steps.test.outputs.ko }}
         run: |
-          titre="Alerte : prepmyjob.com ne répond plus"
+          # Titre et texte publics (dépôt public, lu par les moteurs de recherche) : jamais le nom d'un site ici.
+          titre="Contrôle automatique : point à vérifier"
           num=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "in:title \"$titre\"" --json number -q '.[0].number')
           quand=$(TZ=Europe/Paris date '+%d/%m/%Y à %H:%M')
           if [ -n "$KO" ]; then
             if [ -z "$num" ]; then
-              gh issue create -R "$GITHUB_REPOSITORY" --title "$titre" --body "Vérifié le $quand (heure de Paris), 3 essais à 30 secondes d'intervalle. Ne répond pas :$KO
+              gh issue create -R "$GITHUB_REPOSITORY" --title "$titre" --body "Vérifié le $quand (heure de Paris), 3 essais à 30 secondes d'intervalle. À vérifier$KO
 
           À faire : ouvre hPanel Hostinger, puis VPS.
           - Statut « Maintenance » : c'est Hostinger, attends (aucune action possible).
           - Statut « Arrêté » : clique sur « Commencer ».
           - Statut « En cours d'exécution » mais site muet : préviens Claude.
-          - L'alerte parle de la clé IA : crée une nouvelle clé sur platform.claude.com (sans date d'expiration), puis lance sur le serveur : cd /var/www/prepmyjob && git pull && bash deploy/set-anthropic-key.sh
+          - L'alerte parle de la clé IA : crée une nouvelle clé sur platform.claude.com (sans date d'expiration), puis demande la commande à Claude (script deploy/set-anthropic-key.sh).
 
-          Cette alerte se fermera toute seule quand le site répondra de nouveau."
+          Cette alerte se fermera toute seule quand tout répondra de nouveau."
             fi
           else
             if [ -n "$num" ]; then

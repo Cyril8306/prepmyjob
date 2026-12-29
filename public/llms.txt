@@ -36,7 +36,7 @@
 - [Se présenter : « Parlez-moi de vous »](https://prepmyjob.com/se-presenter-en-entretien): Une structure en trois temps et trois exemples à adapter.
 - [La méthode STAR](https://prepmyjob.com/methode-star): Structurer une réponse comportementale avec un exemple complet.
 - [Simulation d'entretien en ligne](https://prepmyjob.com/simulation-entretien-en-ligne): Comment fonctionne la simulation notée sur 10.
-- [Lettre de motivation par IA](https://prepmyjob.com/lettre-motivation-ia): Une lettre alignée sur votre CV et l'offre.
+- [Générateur de lettre de motivation par IA](https://prepmyjob.com/lettre-motivation-ia): Une lettre écrite à partir du CV et de l'offre, puis relue face au CV (comprise dans le pass à 14 €).
 - [Entretien en anglais](https://prepmyjob.com/entretien-en-anglais): Phrases clés et vocabulaire quand on n'est pas bilingue.
 - [Entretien en reconversion](https://prepmyjob.com/entretien-embauche/reconversion): Justifier un changement de voie et valoriser ses compétences.
 - [Entretien d'alternance](https://prepmyjob.com/entretien-embauche/alternance): Convaincre avec peu d'expérience.
