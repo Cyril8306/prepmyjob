@@ -10,7 +10,7 @@
  *  - modèle imposé par le serveur (variable MODEL), max_tokens fixé par étape, tailles plafonnées
  *  - étapes gratuites (analyse, lecture d'image, lecture d'une annonce par son lien) : quota par IP et par jour
  *    + plafond global par jour
- *  - étapes payantes (questions, simulation, lettre, plan des écarts) : pass vérifié ici (30 jours, 15 offres, 200 générations)
+ *  - étapes payantes (questions, simulation, lettre, plan des écarts, remarques sur le CV) : pass vérifié ici (30 jours, 15 offres, 225 générations)
  *  - lecture d'annonce par lien : http(s) seulement, ports 80/443, adresses internes refusées au moment
  *    même de la connexion, 4 redirections et 4 Mo au plus, 10 s
  *  - aucun CV ni offre n'est écrit dans les journaux ni sur le disque : un pass ne garde que des empreintes
@@ -57,9 +57,9 @@ const IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif
 const PASS_PRICE_CENTS = 1400;
 const PASS_DAYS = 30;
 const PASS_OFFRES = 15;
-const PASS_CALLS = 200;
+const PASS_CALLS = 225; // 15 préparations complètes : 14 générations chacune (2 questions, 8 réponses notées, lettre, écarts, vérification, remarques)
 const RETRACT_DAYS = 14;
-const CGV_VERSION = '2026-11-21';
+const CGV_VERSION = '2026-12-29';
 const CONSENT_TEXT = "J'accepte les conditions générales de vente et je demande l'accès immédiat au pass. Je reconnais qu'en cas de rétractation dans les 14 jours, seule la part non utilisée me sera remboursée.";
 const DAY_MS = 86400000;
 
@@ -97,7 +97,7 @@ function savePasses() {
 const STATS_FILE = path.join(DATA_DIR, 'stats.json');
 const STATS_KEY = crypto.createHmac('sha256', SECRET).update('stats').digest('hex').slice(0, 24);
 const STATS_DAYS = 395; // 13 mois
-const EVENTS = ['visite', 'appli', 'analyse', 'questions', 'simulation', 'lettre', 'ecarts', 'verif', 'paiement_vu', 'paiement_ouvert', 'pass_paye', 'pass_offert', 'exemple'];
+const EVENTS = ['visite', 'appli', 'analyse', 'questions', 'simulation', 'lettre', 'ecarts', 'verif', 'remarques', 'paiement_vu', 'paiement_ouvert', 'pass_paye', 'pass_offert', 'exemple'];
 const CLIENT_EVENTS = new Set(['visite', 'appli', 'paiement_vu', 'exemple']);
 const stats = Object.assign(Object.create(null), readJson(STATS_FILE, {}));
 let statsDirty = false;
@@ -216,15 +216,17 @@ const Q_LOTS = [
    « disponible immédiatement », « heures supplémentaires », « vérification croisée »… */
 const REGLE_FAITS = "RÈGLE ABSOLUE SUR LES FAITS : toute phrase sur le passé ou la situation du candidat doit pouvoir être surlignée dans le CV. Interdits s'ils ne sont pas écrits dans le CV : la façon dont une tâche était faite (contrôle, vérification, relance, méthode, fichier), le détail de ce qu'elle contenait, la façon dont un outil a été appris ou le niveau atteint, un résultat (« sans erreur », « dans les délais »), une anecdote, un problème rencontré, une qualité prouvée par un fait absent, ce que le candidat a aimé, le type de clients servis, la connaissance d'une région ou d'un métier, une initiative, un travail fait « seul », sa disponibilité, un lieu ou une durée. Reprends les tâches avec leur objet exact : « contrats fournisseurs » ne devient jamais « contrats », « transmettre » ne devient jamais « contrôler » ou « préparer ». L'offre décrit ce que veut l'employeur : ne présente jamais une de ses missions comme déjà exercée, et n'affirme rien sur l'entreprise qui ne soit pas dans l'offre. N'écris jamais que les missions de l'offre « correspondent » à ce que le candidat a fait, ni qu'il les « maîtrise » ou les « connaît déjà » : nomme la tâche exacte du CV, puis dis au futur ou au conditionnel à quoi elle servirait dans le poste. N'écris jamais que le candidat a fait des recherches sur l'entreprise, la suit, la connaît ou l'admire. Un stage ou un diplôme cité sans détail reste sans détail : donne son intitulé, sa durée et son lieu, jamais les tâches, gestes ou connaissances qu'il aurait apportés ; ne les déduis pas de l'offre. N'écris pas que le candidat travaillait en équipe, « en collaboration » ou « en coordination » si le CV ne le dit pas. ";
 const REGLE_CROCHETS = "Quand un détail manque, laisse le candidat le donner : écris entre crochets ce qu'il doit compléter, par exemple [citez un contrôle que vous faisiez réellement]. Pour une question qui demande un souvenir (erreur, conflit, urgence), le récit entier est entre crochets ; seule sa structure est guidée. Si la question porte sur un stage ou une formation que le CV ne détaille pas, n'écris ni « j'ai pu observer » ni « j'ai participé » : cite l'intitulé, puis laisse tout le contenu entre crochets. Pour « pourquoi notre entreprise ? », appuie-toi sur ce que dit l'offre, puis laisse entre crochets ce que le candidat aura trouvé lui-même, par exemple [citez un fait vérifié sur le site de l'entreprise]. Ce que le candidat FERAIT dans le futur poste peut être proposé librement, au conditionnel ou au futur. Avant de répondre, relis chaque phrase au passé ou au présent et supprime ce qui n'est pas dans le CV.";
+// Remarques du recruteur en face des passages du CV : 1 dans l'analyse gratuite, toutes avec le pass (étape « remarques »).
+const REGLE_REMARQUES = "Une remarque de recruteur porte uniquement sur les compétences, les tâches, les outils, les résultats, les durées ou les périodes non expliquées, comparés à l'offre. Elle ne porte JAMAIS sur le nom, l'âge, le sexe, l'origine, la nationalité, l'adresse, la situation de famille, la grossesse, la santé, le handicap, la religion, les opinions, l'engagement syndical, la photo ou les loisirs, et ne les évoque pas. Elle est directe mais respectueuse. ";
 const STEPS = {
   analyse: {
-    paid: false, max: 1800,
+    paid: false, max: 2300,
     build(d) {
       const cv = str(d.cv, 60000, 30), offre = str(d.offre, 60000, 30);
       if (!cv || !offre) return null;
       return {
-        system: "Tu es un recruteur senior et coach carrière. Analyse l'adéquation entre un CV et une offre d'emploi. Détecte la langue de l'offre et réponds DANS CETTE LANGUE. Réponds UNIQUEMENT en JSON valide, sans texte autour.",
-        content: "OFFRE D'EMPLOI:\n" + offre + "\n\nCV DU CANDIDAT:\n" + cv + "\n\nRéponds en JSON: {\"langue\":\"fr/en/es/de\",\"poste\":\"intitulé du poste visé\",\"score\":nombre 0-100 d'adéquation,\"resume\":\"1 phrase de synthèse\",\"forces\":[\"3-4 atouts concrets du candidat pour CE poste\"],\"risques\":[\"2-3 points faibles ou manques à anticiper en entretien\"],\"axes\":[\"2-3 conseils pour cartonner l'entretien\"],\"piege\":{\"q\":\"LA question la plus difficile que ce recruteur posera à CE candidat, formulée comme le recruteur la dirait, appuyée sur le plus gros écart entre le CV et l'offre\",\"pourquoi\":\"1 phrase : quel élément de l'offre et quel manque du CV déclenchent cette question\"}}. Ne donne PAS de réponse à cette question.",
+        system: "Tu es un recruteur senior et coach carrière. Analyse l'adéquation entre un CV et une offre d'emploi. Détecte la langue de l'offre et réponds DANS CETTE LANGUE. " + REGLE_REMARQUES + "Réponds UNIQUEMENT en JSON valide, sans texte autour.",
+        content: "OFFRE D'EMPLOI:\n" + offre + "\n\nCV DU CANDIDAT:\n" + cv + "\n\nRéponds en JSON: {\"langue\":\"fr/en/es/de\",\"poste\":\"intitulé du poste visé\",\"score\":nombre 0-100 d'adéquation,\"resume\":\"1 phrase de synthèse\",\"forces\":[\"3-4 atouts concrets du candidat pour CE poste\"],\"risques\":[\"2-3 points faibles ou manques à anticiper en entretien\"],\"axes\":[\"2-3 conseils pour cartonner l'entretien\"],\"piege\":{\"q\":\"LA question la plus difficile que ce recruteur posera à CE candidat, formulée comme le recruteur la dirait, appuyée sur le plus gros écart entre le CV et l'offre\",\"pourquoi\":\"1 phrase : quel élément de l'offre et quel manque du CV déclenchent cette question\"},\"passages\":[{\"texte\":\"passage du CV\",\"remarque\":\"remarque du recruteur\"}]}. Ne donne PAS de réponse à la question piège. Pour \"passages\", choisis 3 ou 4 passages du CV qui feront réagir ce recruteur, du plus important au moins important. \"texte\" : 3 à 15 mots consécutifs recopiés MOT POUR MOT depuis le CV, sans rien corriger, sans nom ni coordonnées, chaque passage à un endroit différent. \"remarque\" : UNIQUEMENT pour le premier passage, 1 ou 2 phrases que le recruteur dirait au candidat (« Je vois que vous… »), précises, sur ce qui manque, reste flou ou l'interroge face à l'offre ; pour les autres passages, laisse une chaîne vide. Le premier passage aborde si possible un autre sujet que la question piège.",
       };
     },
   },
@@ -269,6 +271,19 @@ const STEPS = {
       return {
         system: "Tu es un coach d'entretien d'embauche exigeant et honnête. Tu aides un candidat à combler, pour l'entretien, les écarts entre son CV et l'offre. Règles absolues : ne conseille JAMAIS de mentir ni d'inventer une expérience, un diplôme ou un chiffre ; appuie-toi uniquement sur ce qui figure dans le CV ; ne cite AUCUN lien, site, formation ou organisme précis. " + REGLE_FAITS + REGLE_CROCHETS + " Détecte la langue de l'offre et réponds DANS CETTE LANGUE. Réponds UNIQUEMENT en JSON valide, sans texte autour.",
         content: "OFFRE:\n" + offre + "\n\nCV:\n" + cv + "\n\nIdentifie les 3 ou 4 écarts les plus importants entre ce que demande l'offre et ce que montre le CV, du plus important au moins important." + (piege ? "\n\nQUESTION PIÈGE QUE LE RECRUTEUR VA POSER:\n" + piege : "") + "\n\nJSON: {\"piege_reponse\":\"" + (piege ? "réponse type à cette question piège, à la 1re personne, 3 à 5 phrases, honnête, appuyée sur le CV" : "") + "\",\"ecarts\":[{\"ecart\":\"l'écart en 1 phrase concrète (ce que demande l'offre / ce qui manque dans le CV)\",\"importance\":\"élevée|moyenne\",\"presenter\":\"comment le présenter honnêtement en entretien, en le reliant à une expérience réelle du CV (2 phrases max)\",\"preparer\":[\"2 ou 3 choses concrètes à préparer ou réviser d'ici l'entretien\"],\"phrase\":\"la phrase prête à dire, à la 1re personne, honnête, appuyée sur le CV\"}]}",
+      };
+    },
+  },
+  remarques: {
+    // Même offre que le reste de la préparation : une offre n'est comptée qu'une fois.
+    paid: true, max: 2200, offre: true,
+    build(d) {
+      const cv = str(d.cv, 60000, 30), offre = str(d.offre, 60000, 30), premiere = d.premiere ? str(d.premiere, 1000) : '';
+      if (!cv || !offre || premiere === null || !Array.isArray(d.passages) || !d.passages.length || d.passages.length > 5) return null;
+      if (!d.passages.every((x) => str(x, 400))) return null;
+      return {
+        system: "Tu es un recruteur senior, puis un coach d'entretien honnête. En face de chaque passage du CV, tu écris d'abord la remarque du recruteur, puis ce que le candidat peut lui répondre. " + REGLE_REMARQUES + REGLE_FAITS + REGLE_CROCHETS + " Détecte la langue de l'offre et réponds DANS CETTE LANGUE. Réponds UNIQUEMENT en JSON valide, sans texte autour.",
+        content: "OFFRE:\n" + offre + "\n\nCV:\n" + cv + "\n\nPASSAGES DU CV:\n" + d.passages.map((x, i) => (i + 1) + ". " + x).join('\n') + (premiere ? "\n\nREMARQUE DÉJÀ FAITE SUR LE PASSAGE 1 (recopie-la telle quelle) :\n" + premiere : '') + "\n\nJSON: {\"remarques\":[{\"n\":numéro du passage,\"remarque\":\"1 ou 2 phrases que le recruteur dirait au candidat sur ce passage : ce qui manque, reste flou ou l'interroge face à l'offre\",\"reponse\":\"ce que le candidat peut répondre, à la 1re personne, 2 à 4 phrases, honnête, appuyé sur le CV\"}]}. Un objet par passage, dans l'ordre.",
       };
     },
   },
@@ -616,7 +631,7 @@ async function handleAI(req, res, d) {
     console.log(`${new Date().toISOString()} ia etape=${d.step} status=${r.status} ip=${ipKey} ${p ? 'pass' : 'gratuit global=' + globalCount}`);
     if (r.status === 401) IA_OK = false;
     if (!r.ok) { refund(); return send(res, r.status === 401 || r.status === 403 ? 502 : r.status, { error: { type: 'upstream_error', message: (data && data.error && data.error.message) || 'Erreur du moteur IA.' } }); }
-    if (d.step === 'questions' ? d.lot === 0 : d.step !== 'ocr') compter({ analyse: 'analyse', questions: 'questions', eval: 'simulation', lettre: 'lettre', ecarts: 'ecarts', verif: 'verif' }[d.step]);
+    if (d.step === 'questions' ? d.lot === 0 : d.step !== 'ocr') compter({ analyse: 'analyse', questions: 'questions', eval: 'simulation', lettre: 'lettre', ecarts: 'ecarts', verif: 'verif', remarques: 'remarques' }[d.step]);
     if (d.step === 'lettre') {
       // Le total reste sous les 120 s de nginx ; s'il reste trop peu de temps, pas de relecture.
       const reste = 110000 - (Date.now() - debut);
@@ -654,7 +669,7 @@ async function handleCheckout(req, res, d) {
     'line_items[0][price_data][currency]': 'eur',
     'line_items[0][price_data][unit_amount]': String(PASS_PRICE_CENTS),
     'line_items[0][price_data][product_data][name]': 'Pass PrepMyJob 30 jours',
-    'line_items[0][price_data][product_data][description]': `Jusqu'à ${PASS_OFFRES} offres d'emploi : questions et réponses types, plan pour combler les écarts, simulation notée, lettre de motivation. Paiement unique, sans abonnement.`,
+    'line_items[0][price_data][product_data][description]': `Jusqu'à ${PASS_OFFRES} offres d'emploi : questions et réponses types, remarques du recruteur sur le CV, plan pour combler les écarts, simulation notée, lettre de motivation. Paiement unique, sans abonnement.`,
     'payment_intent_data[receipt_email]': email,
     'payment_intent_data[description]': `Pass PrepMyJob 30 jours (accès immédiat demandé, CGV du ${dateFr(Date.parse(CGV_VERSION))})`,
     // Facture envoyée par Stripe après paiement (réglage Stripe « Paiements réussis » activé)
@@ -785,14 +800,14 @@ function pageStats() {
   const e = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const LABELS = { visite: 'Pages vues (hors appli)', appli: 'Appli ouverte', analyse: 'Analyses gratuites', paiement_vu: 'Fenêtre de paiement vue',
     paiement_ouvert: 'Paiement Stripe ouvert', pass_paye: 'Pass payés', pass_offert: 'Pass offerts (code promo)', questions: 'Questions générées',
-    simulation: 'Réponses notées', lettre: 'Lettres générées', ecarts: 'Plans des écarts', verif: 'Plans vérifiés (option)', exemple: 'Exemple ouvert' };
+    simulation: 'Réponses notées', lettre: 'Lettres générées', ecarts: 'Plans des écarts', verif: 'Plans vérifiés (option)', remarques: 'Remarques sur le CV (pass)', exemple: 'Exemple ouvert' };
   const TUNNEL = ['appli', 'analyse', 'paiement_vu', 'paiement_ouvert', 'pass_paye'];
   const bloc = (n, titre) => {
     const ev = total(n, 'ev'), src = total(n, 'src'), pages = total(n, 'pages');
     const max = Math.max(1, ...TUNNEL.map((k) => ev[k] || 0));
     const pct = (a, b) => (b ? Math.round((a / b) * 1000) / 10 + ' %' : '–');
     const tunnel = TUNNEL.map((k, i) => `<div class="r"><span>${LABELS[k]}</span><b>${ev[k] || 0}</b>${i ? `<small>${pct(ev[k] || 0, ev[TUNNEL[i - 1]] || 0)} de l'étape d'avant</small>` : ''}</div><div class="bar"><i style="width:${Math.round(((ev[k] || 0) / max) * 100)}%"></i></div>`).join('');
-    const autres = ['visite', 'exemple', 'pass_offert', 'questions', 'ecarts', 'verif', 'simulation', 'lettre'].map((k) => `<div class="r"><span>${LABELS[k]}</span><b>${ev[k] || 0}</b></div>`).join('');
+    const autres = ['visite', 'exemple', 'pass_offert', 'questions', 'remarques', 'ecarts', 'verif', 'simulation', 'lettre'].map((k) => `<div class="r"><span>${LABELS[k]}</span><b>${ev[k] || 0}</b></div>`).join('');
     const liste = (o, max) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, max).map(([k, v]) => `<div class="r"><span>${e(k)}</span><b>${v}</b></div>`).join('') || '<p class="m">Rien pour l’instant.</p>';
     const ca = (ev.pass_paye || 0) * PASS_PRICE_CENTS / 100;
     return `<section><h2>${titre}</h2><p class="ca">${ev.pass_paye || 0} pass payés · ${ca.toFixed(0)} € encaissés (hors remboursements)</p>

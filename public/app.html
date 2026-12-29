@@ -277,6 +277,18 @@ textarea:focus,input:focus{outline:none;border-color:var(--accent);box-shadow:0 
 .ecart-l{margin:2px 0 0 18px;font-size:13.5px;color:var(--muted);line-height:1.55}
 .ecart-phrase{margin-top:10px;background:rgba(76,186,132,.1);border:1px solid rgba(76,186,132,.25);border-radius:10px;padding:9px 11px;font-size:13.5px;line-height:1.55;color:var(--text)}
 .ecart-phrase span{display:block;font-size:11.5px;color:var(--green);font-weight:600;margin-bottom:3px}
+.cvvu{margin-top:22px}
+.cvvu h3{margin-top:0}
+.cvvu-duo{display:grid;grid-template-columns:1fr 1.15fr;gap:14px;align-items:start}
+.cvvu-doc{background:#fff;color:#23262e;border:1px solid var(--border);border-radius:10px;padding:16px;font-size:13px;line-height:1.65;max-height:460px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.cvvu-m{background:#fbe9bd;border-bottom:2px solid #d3a948;padding:1px 2px;cursor:pointer;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.cvvu-m::after{content:attr(data-n);font-size:11px;font-weight:700;background:#8a6010;color:#fff;border-radius:9px;padding:1px 6px;margin-left:5px}
+.cvvu-m.on{background:#f3cd6c}
+.cvvu .ecart.on{border-color:var(--accent)}
+.cvvu-n{display:inline-block;background:var(--accent);color:#14151a;border-radius:9px;padding:0 7px;margin-right:7px;font-size:12px;font-weight:700}
+.cvvu-lk{font-size:13px;color:var(--muted);margin:6px 0 0}
+@media(max-width:680px){.cvvu-duo{grid-template-columns:1fr}.cvvu-doc{max-height:320px}}
+@media print{.cvvu-doc{max-height:none}}
 .pw-promo{font-size:13px;color:var(--green);background:rgba(76,186,132,.1);border:1px solid rgba(76,186,132,.25);border-radius:10px;padding:8px 11px;margin-top:10px;line-height:1.45}
 .pw-recover{margin-top:16px;font-size:13px;color:var(--muted)}
 .pw-recover summary{cursor:pointer;color:var(--accent);font-weight:500}
@@ -467,6 +479,7 @@ textarea:focus,input:focus{outline:none;border-color:var(--accent);box-shadow:0 
     <a href="/mentions-legales" style="color:var(--muted)">Mentions légales</a>
     <a href="/confidentialite" style="color:var(--muted)">Confidentialité</a>
     <a href="/prix" style="color:var(--muted)">Prix</a>
+    <a href="/professionnels" style="color:var(--muted)">Professionnels</a>
     <a href="/cgv" style="color:var(--muted)">CGV</a>
     <a href="/retractation" style="color:var(--muted)">Renoncer au contrat ici</a>
   </div>
@@ -483,7 +496,7 @@ textarea:focus,input:focus{outline:none;border-color:var(--accent);box-shadow:0 
     <ul class="pill-list axe">
       <li data-i18n="pay.f1">Les 14 questions probables et leurs réponses types, sur votre CV</li>
       <li data-i18n="pay.f2">La simulation notée /10, avec une version améliorée de chaque réponse</li>
-      <li data-i18n="pay.f3">Le plan pour combler vos écarts, la lettre de motivation et le dossier à imprimer</li>
+      <li data-i18n="pay.f3">Toutes les remarques du recruteur sur votre CV, le plan pour combler vos écarts, la lettre et le dossier à imprimer</li>
       <li data-i18n="pay.f4">Pendant 30 jours, pour 15 offres d'emploi au maximum</li>
     </ul>
     <label class="pw-label" for="pwEmail" data-i18n="pay.email">Votre e-mail (pour le reçu et pour retrouver votre pass)</label>
@@ -609,12 +622,17 @@ const I18N={
     'pay.priceNote':"paiement unique · sans abonnement",
     'pay.f1':"Les 14 questions probables et leurs réponses types, sur votre CV",
     'pay.f2':"La simulation notée /10, avec une version améliorée de chaque réponse",
-    'pay.f3':"Le plan pour combler vos écarts, la lettre de motivation et le dossier à imprimer",
+    'pay.f3':"Toutes les remarques du recruteur sur votre CV, le plan pour combler vos écarts, la lettre et le dossier à imprimer",
     'pay.f4':"Pendant 30 jours, pour 15 offres d'emploi au maximum",
     'piege.kicker':"La question qui risque de vous piéger",'piege.why':"Pourquoi on vous la posera :",
     'piege.blur':"Dans mon poste actuel, je m'appuie déjà sur une expérience proche, et je me forme pour aller plus loin sur ce point précis.",
     'piege.locked':"Réponse type construite sur votre parcours",'piege.cta':"Voir la réponse et tout le pass · 14 €",
     'piege.withPass':"Sa réponse type arrive avec votre plan pour combler les écarts, juste en dessous.",'piege.answer':"Réponse type",
+    'cvvu.title':"Votre CV vu par le recruteur",
+    'cvvu.sub':"L'IA se met à la place du recruteur. Touchez un passage surligné pour aller à sa remarque.",
+    'cvvu.rep':"Ce que vous pouvez répondre",'cvvu.lockRep':"La réponse à préparer est dans le pass",'cvvu.lock':"Remarque et réponse dans le pass",
+    'cvvu.cta1':"Voir la réponse et tout le pass · 14 €",'cvvu.cta':"Voir les {0} autres remarques et tout le pass · 14 €",'cvvu.ctaUne':"Voir l'autre remarque et tout le pass · 14 €",
+    'cvvu.btn':"Voir toutes les remarques et quoi répondre",'cvvu.incl':"Comprise dans votre pass : touchez le bouton ci-dessous",
     'ecarts.title':"Votre plan pour combler les écarts",
     'ecarts.teaser':"Pour chaque écart entre votre CV et l'offre : comment le présenter honnêtement, quoi préparer, la phrase à dire.",
     'ecarts.blur':"Écart 1 · Présentez votre expérience la plus proche, préparez un exemple chiffré, puis…",
@@ -656,11 +674,11 @@ function applyI18n(){
 }
 
 /* ---------- STATE ---------- */
-const S={cv:'',offre:'',lm:'',lang:'fr',analysis:null,questions:[],ratings:{},letter:'',ecarts:null,
+const S={cv:'',offre:'',lm:'',lang:'fr',analysis:null,questions:[],ratings:{},letter:'',ecarts:null,remarques:null,
   aKey:'',qKey:'',lKey:'', // documents ayant servi à l'analyse, aux questions et à la lettre
   fc:{pos:0,revealed:false,filter:'all'},
   sim:{hard:false,running:false,idx:0,qs:[],answer:'',fb:null,timer:null,left:120}};
-function save(){try{localStorage.setItem(LS,JSON.stringify({cv:S.cv,offre:S.offre,lm:S.lm,lang:S.lang,analysis:S.analysis,questions:S.questions,ratings:S.ratings,letter:S.letter,ecarts:S.ecarts,aKey:S.aKey,qKey:S.qKey,lKey:S.lKey}))}catch(e){}}
+function save(){try{localStorage.setItem(LS,JSON.stringify({cv:S.cv,offre:S.offre,lm:S.lm,lang:S.lang,analysis:S.analysis,questions:S.questions,ratings:S.ratings,letter:S.letter,ecarts:S.ecarts,aKey:S.aKey,qKey:S.qKey,lKey:S.lKey,remarques:S.remarques}))}catch(e){}}
 function load(){try{const d=JSON.parse(localStorage.getItem(LS));if(d)Object.assign(S,d)}catch(e){}}
 
 /* ---------- HELPERS ---------- */
@@ -778,8 +796,8 @@ async function extractPdf(file){
   const buf=await file.arrayBuffer();
   const pdf=await pdfjsLib.getDocument({data:buf}).promise;
   let t='';
-  for(let i=1;i<=pdf.numPages;i++){const p=await pdf.getPage(i);const c=await p.getTextContent();t+=c.items.map(x=>x.str).join(' ')+'\n'}
-  return t.trim();
+  for(let i=1;i<=pdf.numPages;i++){const p=await pdf.getPage(i);const c=await p.getTextContent();t+=c.items.map(x=>x.str+(x.hasEOL?'\n':' ')).join('')+'\n'}
+  return t.replace(/[ \t]+/g,' ').replace(/ ?\n ?/g,'\n').replace(/\n{3,}/g,'\n\n').trim(); // lignes du document gardées
 }
 const SEQ={
   image:["Activation du moteur IA…","Lecture de l'image…","Extraction du texte…","Structuration des données…","Presque terminé…"],
@@ -788,6 +806,7 @@ const SEQ={
   questions:["Étude de votre parcours…","Analyse des attentes du recruteur…","Anticipation des questions probables…","Rédaction de réponses sur-mesure…","Personnalisation sur votre profil…"],
   eval:["Lecture de votre réponse…","Comparaison aux attentes du poste…","Évaluation de la pertinence…","Préparation d'un feedback précis…"],
   ecarts:["Comparaison de votre CV et de l'offre…","Repérage des écarts…","Recherche d'appuis dans votre parcours…","Rédaction de votre plan…"],
+  remarques:["Lecture de votre CV…","Comparaison avec l'offre…","Remarques du recruteur…","Préparation de vos réponses…"],
   verif:["Relecture phrase par phrase…","Comparaison avec votre CV…","Remplacement de ce qui n'y figure pas…","Presque terminé…"],
   letter:["Analyse de votre profil…","Croisement CV + offre…","Choix des arguments clés…","Rédaction de votre lettre…","Relecture face à votre CV…"]
 };
@@ -909,7 +928,7 @@ async function runAnalyse(){
   try{
     const r=await callAI('analyse',{cv:S.cv,offre:S.offre});
     const a=parseJSON(r);
-    S.analysis=a;S.lang=a.langue||'fr';S.ecarts=null;S.aKey=key;purgeAncien(key);save();
+    S.analysis=a;S.lang=a.langue||'fr';S.ecarts=null;S.remarques=null;S.aKey=key;purgeAncien(key);save();
     renderAnalyse();checkReady();if(!out.hidden)voirResultat();
   }catch(e){checkReady();out.hidden=false;out.innerHTML='<div class="card"><div class="note">'+e.message+'</div><button class="btn" style="margin-top:10px" onclick="runAnalyse()">'+t('err.retry')+'</button></div>'}
 }
@@ -928,6 +947,7 @@ function renderAnalyse(){
       <div class="gauge-txt"><p style="font-size:15px;line-height:1.6">${a.resume||''}</p></div>
     </div>
     ${piegeHTML(a)}
+    <div id="cvvuBox">${cvVuBlockHTML()}</div>
     <div id="ecartsBox">${ecartsBlockHTML()}</div>
     <h3>${t('analyse.forces')}</h3>
     <ul class="pill-list force">${(a.forces||[]).map(f=>'<li>'+f+'</li>').join('')}</ul>
@@ -952,6 +972,11 @@ const EXEMPLE={score:58,poste:'Assistante RH',
   presenter:"Dites-le simplement, puis appuyez-vous sur ce qui s'en approche : l'organisation de 12 sessions de formation par an, avec des plannings et des interlocuteurs à coordonner.",
   preparer:["Un exemple précis de session organisée : le nombre de participants, un imprévu, votre solution","Les étapes d'un recrutement, de l'annonce à l'accueil du salarié","Une question à poser : quelle part du recrutement vous sera confiée ?"],
   phrase:"Je n'ai pas encore mené de recrutement, mais j'organise 12 sessions de formation par an : coordonner des plannings et des personnes, je le fais déjà.",
+  cvDoc:"CAMILLE MARTIN\nAssistante administrative\n\nEXPÉRIENCE\nPME de 45 salariés, depuis 2021\n- Transmission mensuelle des éléments de paie au cabinet comptable\n- Gestion des absences et congés sur Lucca\n- Organisation de 12 sessions de formation par an\n- Accueil et courrier\n\nFORMATION\nBTS, 2019",
+  cvVu:[{texte:"Transmission mensuelle des éléments de paie au cabinet comptable",remarque:"L'offre demande de contrôler la paie. Ici, vous la transmettez. Je vais vous demander comment vous feriez seule.",reponse:"« Je n'ai pas encore contrôlé la paie seule. Je transmets chaque mois les éléments au cabinet comptable. Le contrôle final serait nouveau pour moi, et j'aimerais prendre vos procédures en main dès les premières semaines. »"},
+    {texte:"Organisation de 12 sessions de formation par an",remarque:"C'est intéressant, mais je ne vois aucun recrutement, alors que l'offre en parle.",reponse:"« Je n'ai pas encore mené de recrutement. J'organise 12 sessions de formation par an : [citez une session et un imprévu que vous avez géré]. »"},
+    {texte:"BTS, 2019",remarque:"Vous êtes en poste depuis 2021. Que s'est-il passé entre 2019 et 2021 ? Le CV ne le dit pas.",reponse:"« Entre 2019 et 2021, [dites simplement ce que vous avez fait]. Depuis 2021, je suis en poste. »"},
+    {texte:"Gestion des absences et congés sur Lucca",remarque:"Bon point. Mais pour combien de personnes ? Un chiffre me parlerait plus.",reponse:"« Je gère les absences et congés sur Lucca, dans une entreprise de 45 salariés. »"}],
   forces:["Une participation mensuelle à la paie : la transmission des éléments","L'habitude d'un outil RH : Lucca, pour les absences","Un poste polyvalent tenu 5 ans dans une PME"]};
 let EX_ON=false;
 function showExemple(vite){
@@ -962,6 +987,7 @@ function showExemple(vite){
     <div class="piege"><div class="piege-k">${t('piege.kicker')}</div><p class="piege-q">« ${x.q} »</p>
       <p class="piege-w"><b>${t('piege.why')}</b> ${x.pourquoi}</p>
       <div class="ecart-phrase"><span>${t('piege.answer')} (incluse dans le pass)</span>${x.rep}</div></div>
+    ${cvVuHTML(x.cvDoc,x.cvVu,'')}
     <h3>${t('ecarts.title')}</h3>
     <div class="ecart"><p class="ecart-t">${x.ecart}</p><p class="ecart-h">${t('ecarts.presenter')}</p><p class="ecart-p">${x.presenter}</p>
       <p class="ecart-h">${t('ecarts.preparer')}</p><ul class="ecart-l">${x.preparer.map(p=>'<li>'+p+'</li>').join('')}</ul>
@@ -1000,6 +1026,62 @@ function ecartsBlockHTML(){
     ${Array.isArray(e.preparer)&&e.preparer.length?`<p class="ecart-h">${t('ecarts.preparer')}</p><ul class="ecart-l">${e.preparer.map(x=>'<li>'+escH(x)+'</li>').join('')}</ul>`:''}
     ${e.phrase?`<div class="ecart-phrase"><span>${t('ecarts.phrase')}</span>« ${escH(e.phrase)} »</div>`:''}</div>`).join('');
   return head+`<p class="sub" style="margin:0 0 10px">${t('ecarts.teaser')}</p><button class="btn full" id="btnEcarts" onclick="genEcarts()">${t('ecarts.btn')}</button>`;
+}
+/* ---------- VOTRE CV VU PAR LE RECRUTEUR ---------- */
+/* L'analyse gratuite renvoie 3 ou 4 passages recopiés du CV et la remarque du premier. Le reste vient de l'étape payante « remarques ». */
+function cvNorm(s){let out='';const map=[];for(let i=0;i<s.length;i++)for(const c of s[i].normalize('NFKD').toLowerCase())if(/[\p{L}\p{N}]/u.test(c)){out+=c;map.push(i)}return {out,map}}
+/* Garde les passages réellement présents dans le CV (accents, espaces et ponctuation ignorés), sans chevauchement. */
+function cvSitue(cv,liste){
+  const n=cvNorm(cv),pris=[];
+  (Array.isArray(liste)?liste:[]).forEach(p=>{
+    const q=cvNorm(String(p&&p.texte||'')).out;if(q.length<5)return;
+    let k=n.out.indexOf(q);
+    while(k>=0){const de=n.map[k],a=n.map[k+q.length-1]+1;if(!pris.some(x=>de<x.a&&a>x.de)){pris.push(Object.assign({},p,{de,a}));return}k=n.out.indexOf(q,k+1)}
+  });
+  return pris.slice(0,4);
+}
+function cvVuHTML(cv,liste,pied){
+  const pas=cvSitue(cv,liste);if(!pas.length||!pas[0].remarque)return '';
+  let doc='',i=0;
+  pas.map((p,n)=>({p,n})).sort((x,y)=>x.p.de-y.p.de).forEach(({p,n})=>{doc+=escH(cv.slice(i,p.de))+'<span role="button" tabindex="0" class="cvvu-m" data-n="'+(n+1)+'" onclick="cvVoir(this,'+n+')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();this.click()}">'+escH(cv.slice(p.de,p.a))+'</span>';i=p.a});
+  doc+=escH(cv.slice(i));
+  const cad='<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> ';
+  const cartes=pas.map((p,n)=>`<div class="ecart"><p class="ecart-t" style="font-size:13.5px"><span class="cvvu-n">${n+1}</span>« ${escH(cv.slice(p.de,p.a).replace(/\s+/g,' '))} »</p>${p.remarque?`<p style="font-size:14.5px;line-height:1.55;margin:0">${escH(p.remarque)}</p>`:''}${p.reponse?`<div class="ecart-phrase"><span>${t('cvvu.rep')}</span>${escH(p.reponse)}</div>`:`<p class="cvvu-lk">${PASS?t('cvvu.incl'):cad+t(p.remarque?'cvvu.lockRep':'cvvu.lock')}</p>`}</div>`).join('');
+  return `<div class="cvvu"><h3>${t('cvvu.title')}</h3><p class="sub" style="margin:0 0 12px">${t('cvvu.sub')}</p><div class="cvvu-duo"><div class="cvvu-doc" tabindex="0">${doc}</div><div>${cartes}</div></div>${typeof pied==='function'?pied(pas):pied}</div>`;
+}
+function cvVoir(b,n){
+  const z=b.closest('.cvvu');
+  z.querySelectorAll('.cvvu-m').forEach(x=>x.classList.toggle('on',x===b));
+  z.querySelectorAll('.ecart').forEach((x,i)=>{x.classList.toggle('on',i===n);if(i===n)x.scrollIntoView({block:'center',behavior:'smooth'})});
+}
+/* Passages de l'analyse en cours ; les remarques du pass complètent le même ordre. */
+function cvVuListe(){
+  const a=S.analysis;if(!a||!Array.isArray(a.passages))return [];
+  const r=S.remarques&&Array.isArray(S.remarques)?S.remarques:[];
+  return cvSitue(S.cv,a.passages).map((p,i)=>({texte:p.texte,remarque:r[i]&&r[i].remarque||(i===0?p.remarque:''),reponse:r[i]&&r[i].reponse||''}));
+}
+function cvVuBlockHTML(){
+  if(S.aKey&&S.aKey!==docKey())return '';
+  return cvVuHTML(S.cv,cvVuListe(),pas=>{
+    if(pas.every(p=>p.remarque&&p.reponse))return `<p class="verif-warn" style="margin-top:10px">${t('verif.warn')}</p>`;
+    if(PASS)return `<button class="btn full" style="margin-top:12px" onclick="genRemarques()">${t('cvvu.btn')}</button>`;
+    const k=pas.length-1;
+    return `<button class="btn full" style="margin-top:12px" onclick="openPaywall()">${k>1?tf('cvvu.cta',k):t(k?'cvvu.ctaUne':'cvvu.cta1')}</button>`;
+  });
+}
+async function genRemarques(){
+  if(!PASS){openPaywall();return}
+  const box=$('#cvvuBox'),liste=cvVuListe(),cle=S.aKey;if(!liste.length)return;
+  if(box)box.innerHTML='<h3>'+t('cvvu.title')+'</h3>'+thinking(SEQ.remarques);
+  try{
+    const r=await callAI('remarques',{cv:S.cv,offre:S.offre,passages:liste.map(p=>p.texte),premiere:String(liste[0].remarque||'').slice(0,1000)});
+    if(S.aKey!==cle){stopThinking();return} // une autre candidature a été analysée entre-temps
+    let v=null;try{v=parseJSON(r)}catch(e){}
+    const recu=v&&Array.isArray(v.remarques)?v.remarques:parseList(r,'remarque');
+    const out=liste.map((p,i)=>{const x=recu.find(y=>y&&Number(y.n)===i+1)||{};return {remarque:(i===0&&p.remarque)||x.remarque||'',reponse:x.reponse||''}});
+    if(!out.every(x=>x.remarque&&x.reponse))throw new Error(t('err.illegible'));
+    S.remarques=out;save();stopThinking();if(box)box.innerHTML=cvVuBlockHTML();
+  }catch(e){stopThinking();if(box)box.innerHTML='<h3>'+t('cvvu.title')+'</h3><div class="note">'+escH(e.message)+'</div><button class="btn" style="margin-top:10px" onclick="genRemarques()">'+t('err.retry')+'</button>'}
 }
 async function genEcarts(){
   if(!(S.cv&&S.offre)){toast(t('toast.needCvOffre'));go('setup');return}
@@ -1211,6 +1293,7 @@ function buildExport(){
     <p style="line-height:1.6"><b>${t('export.atouts')}</b> ${(a.forces||[]).join(' · ')}</p>
     <p style="line-height:1.6;margin-top:6px"><b>${t('export.aPreparer')}</b> ${(a.risques||[]).join(' · ')}</p>`:''}
     ${a&&a.piege&&a.piege.q?`<h3>${t('piege.kicker')}</h3><p style="line-height:1.6"><b>« ${escH(a.piege.q)} »</b></p>${S.ecarts&&S.ecarts.piegeReponse?`<p style="line-height:1.7;margin-top:6px">${escH(S.ecarts.piegeReponse)}</p>`:''}`:''}
+    ${S.remarques&&S.remarques.length?`<h3>${t('cvvu.title')}</h3>${cvVuListe().map((p,i)=>`<p style="line-height:1.6;margin-top:8px"><b>${i+1}. « ${escH(p.texte)} »</b></p><p style="line-height:1.6">${escH(p.remarque)}</p><p style="line-height:1.6;color:var(--muted)">${t('cvvu.rep')} : ${escH(p.reponse)}</p>`).join('')}`:''}
     ${S.ecarts&&S.ecarts.list&&S.ecarts.list.length?`<h3>${t('ecarts.title')}</h3>${S.ecarts.list.map((e,i)=>`<p style="line-height:1.6;margin-top:8px"><b>${i+1}. ${escH(e.ecart)}</b></p>${e.presenter?`<p style="line-height:1.6">${escH(e.presenter)}</p>`:''}${Array.isArray(e.preparer)&&e.preparer.length?`<p style="line-height:1.6;color:var(--muted)">${t('ecarts.preparer')} : ${e.preparer.map(escH).join(' · ')}</p>`:''}${e.phrase?`<p style="line-height:1.6">« ${escH(e.phrase)} »</p>`:''}`).join('')}`:''}
     <h3>${t('export.qTitle')} (${S.questions.length})</h3>
     ${S.questions.map((q,i)=>`<div class="acc ${i<2?'open':''}"><div class="acc-h" onclick="this.parentNode.classList.toggle('open')"><span>${i+1}. ${q.q}</span><span class="ar">▾</span></div><div class="acc-b"><p style="color:var(--text);line-height:1.7">${q.model}</p>${q.tips?'<p style="margin-top:10px"><b style="color:var(--accent)">'+t('export.tip')+'</b> '+q.tips+'</p>':''}</div></div>`).join('')}

@@ -42,3 +42,4 @@ footer a{color:var(--muted)}footer .links{display:flex;gap:16px;flex-wrap:wrap;m
 .tbl{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:16px 0}
 .tbl table{margin:0}
 @media(max-width:480px){table{font-size:13.5px}th,td{padding:8px 9px;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}}
+@media(max-width:600px){.fiches,.fiches tbody,.fiches tr,.fiches td{display:block;width:100%}.fiches thead{display:none}.fiches tr{border:1px solid var(--border);border-radius:12px;padding:10px 13px;margin-bottom:10px;background:var(--surface)}.fiches td{border:0;padding:4px 0;hyphens:none;-webkit-hyphens:none;overflow-wrap:break-word}.fiches td::before{content:attr(data-l);display:block;font-size:12px;color:var(--muted)}}
